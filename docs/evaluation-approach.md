@@ -64,4 +64,6 @@ Two distinct questions are tested:
 - Define minimum customer history, eligibility, coverage, scoring metrics, candidate handling, rounding, timestamp ties, and seed before running the revised experiment.
 - Preserve the original split and its diagnostics as a record of the first design. Version the revised split rather than silently replacing it.
 
-**Status:** Proposed evaluation methodology, documented before implementation. No split-generation code or models are changed by this document.
+## 7. Implementation (v2)
+
+Run `python scripts/customer_split.py --self-test` and then `python scripts/customer_split.py` after downloading MovieLens. The new files live in `data/derived_v2/`; v1 remains unchanged. User assignment uses SHA-256 ordering with seed 42 and floor boundaries at 70% and 85%. Customers need at least 10 visible ratings; the first floor(n/2) ratings sorted by timestamp then movieId are visible. Equal timestamps may straddle the mask, so this is offline preference prediction, not strictly prospective forecasting. Full training comparison ratings must be filtered through `customer_inputs` before fitting any rotation-specific features. Target CSVs are scoring-only. No models have been trained; synthetic split checks passed, real-data execution remains pending.
