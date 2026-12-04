@@ -33,7 +33,13 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m jupyter lab
 ```
 
-Open `notebooks/01_explore.ipynb`. No model or results have been produced yet.
+Before opening the notebook, run from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_data.py
+```
+
+This downloads the official archive if needed, checks the expected snapshot, records SHA-256 hashes and freezes global chronological splits (70/15/15 target, timestamp ties assigned to the later split). It writes a manifest, three local CSVs and training-only EDA statistics to `data/derived/`. No raw data or split files should be committed. Open `notebooks/01_explore.ipynb` to see training distributions. Known-user coverage is reported without inspecting held-out rating outcomes. No model has been trained.
 
 ## Repository layout
 
