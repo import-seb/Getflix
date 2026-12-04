@@ -11,15 +11,26 @@ Start with [MovieLens latest-small](https://grouplens.org/datasets/movielens/lat
 ## Define the question
 
 - **Love:** a rating of at least 4.5 out of 5 (provisional, set before testing).
-- **Hidden gem:** a film in the bottom half of training-period rating counts among movies with at least 5 training ratings (provisional). This measures low observed popularity, not actual audience awareness.
-- **Personalized prediction:** estimate a viewer's affinity using only information available before the evaluation cutoff.
+- **Hidden gem:** a film at or below the median of permitted comparison-group rating counts among movies with at least 5 training ratings (provisional). This measures low observed popularity, not actual audience awareness.
+- **Personalized prediction:** estimate a viewer's affinity using permitted comparison ratings and the customer's visible profile (offline preference prediction).
 
 MovieLens does not record which movies people have heard of, and an unrated movie is not necessarily unwatched. The video should make this limitation explicit. A later small volunteer demo can ask people if they recognize recommendations; it cannot establish broad predictive accuracy.
+
+## Current evaluation design (v2)
+
+The initial global chronological split is retained as v1. The active proposed modeling protocol is the [rotating customer/comparison approach](docs/evaluation-approach.md): user-disjoint groups, chronological within-user rating masking, and offline preference prediction. After running the original data download, run:
+
+```powershell
+python scripts/customer_split.py --self-test
+python scripts/customer_split.py
+```
+
+Inspect `data/derived_v2/summary.json` without opening held-out target ratings. The v1 notebook remains a historical diagnostic, not the active modeling split.
 
 ## Milestones
 
 1. Explore ratings, users, popularity, and sparsity in the starter notebook.
-2. Freeze chronological train/validation/test cutoffs and the hidden-gem definition. Fit popularity and all model features using training data only; keep the final test untouched.
+2. Freeze v2 user assignments, customer masks and the hidden-gem definition. Fit popularity and all model features using training data only; keep the final test untouched.
 3. Compare a nonpersonalized baseline (smoothed average movie rating) with a simple personalized model (user-based collaborative filtering or item similarity). Use the same candidate eligibility and evaluation users for both.
 4. On held-out ratings for eligible hidden gems, compare precision@5 among held-out rated candidates and report candidate coverage, number of eligible users, and rating-prediction error. This is a restricted offline test, not an estimate of accuracy over all unseen movies. Select tuning choices on validation only; evaluate once on test.
 5. Build a demonstration: a viewer rates a handful of movies and gets five less-popular suggestions, with short explanations. Distinguish the demo from offline evaluation; ask about recognition separately.
