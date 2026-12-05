@@ -39,6 +39,30 @@ Build them with:
 .\.venv\Scripts\python.exe scripts\customer_split_32m.py
 ```
 
+## Initial 32M modeling
+
+Open [03_initial_modeling_32m.ipynb](notebooks/03_initial_modeling_32m.ipynb) after the 32M v2 split exists.
+
+The synthetic smoke test:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\model_initial_32m.py --smoke
+```
+
+The real-data validation smoke uses 20 validation customers and no test files:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\model_initial_32m.py --customer-count 20 --workers 2
+```
+
+The full validation grid is available through Jupyter or the script defaults:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\model_initial_32m.py --customer-count 30142 --workers 4
+```
+
+The script compares a smoothed movie-average baseline, Pearson user similarity, and Pearson with overlap-count shrinkage. Search values are neighbors 10/20/50/100, minimum overlap 3/5/10, and shrinkage 0/5/10/20. It reports precision@5, MAE, RMSE, customer/recommendation/candidate coverage, and execution time.
+
 ## Milestones
 
 1. Explore ratings, users, popularity, and sparsity in the starter notebook.
@@ -70,6 +94,7 @@ This downloads the official archive if needed, checks the expected snapshot, rec
 - `notebooks/02_customer_comparison_feasibility.ipynb`: v2 customer/comparison overlap, hidden-movie coverage, and similarity diagnostics.
 - `notebooks/01_v1_global_split_eda_32m.ipynb`: MovieLens 32M v1 historical split diagnostics.
 - `notebooks/02_customer_comparison_feasibility_32m.ipynb`: scalable MovieLens 32M v2 overlap, coverage, and similarity diagnostics.
+- `notebooks/03_initial_modeling_32m.ipynb`: validation-only initial baseline and collaborative-filtering models.
 - `data/`: local data only, excluded from version control.
 - `requirements.txt`: starter Python dependencies.
 
