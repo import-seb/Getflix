@@ -67,3 +67,25 @@ Two distinct questions are tested:
 ## 7. Implementation (v2)
 
 Run `python scripts/customer_split.py --self-test` and then `python scripts/customer_split.py` after downloading MovieLens. The new files live in `data/derived_v2/`; v1 remains unchanged. User assignment uses SHA-256 ordering with seed 42 and floor boundaries at 70% and 85%. Customers need at least 10 visible ratings; the first floor(n/2) ratings sorted by timestamp then movieId are visible. Equal timestamps may straddle the mask, so this is offline preference prediction, not strictly prospective forecasting. Full training comparison ratings must be filtered through `customer_inputs` before fitting any rotation-specific features. Target CSVs are scoring-only. No models have been trained; synthetic split checks passed, real-data execution remains pending.
+
+## 8. Revised decision: outcome-conditioned hidden-favorite recovery (32M)
+
+**Decision (2026-12-04):** Deliberately ensure that a customer has at least one known loved hidden gem in the masked ratings, where possible. The purpose is to construct an evaluable discovery task rather than require a recommender to hit a known favorite that does not exist in the held-out records.
+
+This supersedes the chronological 50/50 masking and 4.5-star relevance threshold for the revised experiment; the earlier protocol and results remain historical.
+
+- Preserve the existing user-disjoint train/validation/test assignments.
+- Rank each customer's rated movies by popularity measured solely in the permitted comparison group. Keep the most popular approximately 70% visible and the least popular approximately 30% hidden. Use deterministic rounding and tie handling.
+- Define a loved movie as a rating of **4.0 stars or higher**. If the hidden portion has no loved eligible hidden gem but the visible portion contains one, swap a deterministically selected eligible favorite into the hidden portion and one hidden rating back into the visible portion, preserving the mask sizes. Keep all star-rating levels available for preference modeling; do not intentionally restrict targets to positive ratings only.
+- Keep the minimum-five-rating hidden-gem floor and comparison-derived median popularity cutoff. Do not use the customer's own ratings to compute comparison statistics in a training rotation.
+- Rank the entire eligible hidden-gem catalog excluding visible-profile movies, not a shortlist of hidden targets. The masking/evaluation process may know the held-out outcomes, but the recommender must not receive hidden movie identities, ratings, or per-customer eligibility labels.
+- Use Hit Rate@3, @5 and @10 as primary metrics: at least one observed loved hidden gem in the top K. Report the number and fraction of eligible customers, conditional hit rates among them, and all-customer observed hit rates separately. Keep precision and rating errors as secondary metrics with explicit denominators.
+- Apply the same masks, candidate pools and scoring protocol to every model. Freeze the masking algorithm before final testing; construct test masks only in an isolated evaluation step after model selection. Do not inspect test outcomes during development.
+
+**Why this is scientifically acceptable:** Outcome-conditioned masking is a legitimate offline experiment if disclosed. It ensures that an observable relevant item exists without directly supplying the answer to the recommender. However, selecting masks using ratings changes the visible information and target distribution, and can indirectly create exploitable signals; it is not an unbiased estimate of real-world discovery or ordinary chronological prediction. It also conditions the primary result on customers with at least one known eligible favorite. Unrated movies remain unknown, not confirmed failures. The large catalog alone does not remove these limitations.
+
+**Interpretation:** Getflix measures whether known preferences can recover deliberately withheld obscure favorites. It does not establish that a person has never heard of a recommendation or that they would love a genuinely unseen film.
+
+**Modeling sequence:** First compare the smoothed baseline, ordinary Pearson and Pearson with shrinkage under the revised evaluation. Defer IDF/popularity-weighted Pearson until after this comparison so the effects of the evaluation change and the similarity change can be distinguished.
+
+**Status:** Decision recorded; implementation and revised results are not asserted by this document update.
