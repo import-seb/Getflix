@@ -25,7 +25,19 @@ python scripts/customer_split.py --self-test
 python scripts/customer_split.py
 ```
 
-Inspect `data/derived_v2/summary.json` without opening held-out target ratings. The v1 notebook remains a historical diagnostic, not the active modeling split.
+Inspect `data/derived_v2/summary.json` without opening held-out target ratings. The v1 notebook, [01_v1_global_split_eda.ipynb](notebooks/01_v1_global_split_eda.ipynb), remains a historical diagnostic, not the active modeling split. Use [02_customer_comparison_feasibility.ipynb](notebooks/02_customer_comparison_feasibility.ipynb) to study overlap, hidden-movie coverage, and neighbor similarity in the active v2 design.
+
+MovieLens 32M variants are also available for scale:
+
+- [01_v1_global_split_eda_32m.ipynb](notebooks/01_v1_global_split_eda_32m.ipynb)
+- [02_customer_comparison_feasibility_32m.ipynb](notebooks/02_customer_comparison_feasibility_32m.ipynb)
+
+Build them with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\prepare_data_32m.py
+.\.venv\Scripts\python.exe scripts\customer_split_32m.py
+```
 
 ## Milestones
 
@@ -50,11 +62,14 @@ Before opening the notebook, run from the repository root:
 .\.venv\Scripts\python.exe scripts/prepare_data.py
 ```
 
-This downloads the official archive if needed, checks the expected snapshot, records SHA-256 hashes and freezes global chronological splits (70/15/15 target, timestamp ties assigned to the later split). It writes a manifest, three local CSVs and training-only EDA statistics to `data/derived/`. No raw data or split files should be committed. Open `notebooks/01_explore.ipynb` to see training distributions. Known-user coverage is reported without inspecting held-out rating outcomes. No model has been trained.
+This downloads the official archive if needed, checks the expected snapshot, records SHA-256 hashes and freezes global chronological splits (70/15/15 target, timestamp ties assigned to the later split). It writes a manifest, three local CSVs and training-only EDA statistics to `data/derived/`. No raw data or split files should be committed. Open `notebooks/01_v1_global_split_eda.ipynb` to see training distributions. Known-user coverage is reported without inspecting held-out rating outcomes. No model has been trained.
 
 ## Repository layout
 
-- `notebooks/01_explore.ipynb`: initial data inspection; no model training.
+- `notebooks/01_v1_global_split_eda.ipynb`: historical v1 global-split inspection; no model training.
+- `notebooks/02_customer_comparison_feasibility.ipynb`: v2 customer/comparison overlap, hidden-movie coverage, and similarity diagnostics.
+- `notebooks/01_v1_global_split_eda_32m.ipynb`: MovieLens 32M v1 historical split diagnostics.
+- `notebooks/02_customer_comparison_feasibility_32m.ipynb`: scalable MovieLens 32M v2 overlap, coverage, and similarity diagnostics.
 - `data/`: local data only, excluded from version control.
 - `requirements.txt`: starter Python dependencies.
 
