@@ -49,10 +49,10 @@ The synthetic smoke test:
 .\.venv\Scripts\python.exe scripts\model_initial_32m.py --smoke
 ```
 
-The real-data validation smoke uses 20 validation customers and no test files:
+The real-data validation sample uses 500 validation customers and no test files:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\model_initial_32m.py --customer-count 20 --workers 2
+.\.venv\Scripts\python.exe scripts\model_initial_32m.py --customer-count 500 --workers 4
 ```
 
 The full validation grid is available through Jupyter or the script defaults:

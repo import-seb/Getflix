@@ -86,6 +86,8 @@ def evaluate_customer(args):
     profile_indicator = np.zeros(len(movie_ids), dtype=np.float64)
     profile_vector = np.zeros(len(movie_ids), dtype=np.float64)
     for movie_id, rating in profile_ratings.items():
+        if int(movie_id) not in movie_to_index:
+            continue
         column = movie_to_index[int(movie_id)]
         profile_indicator[column] = 1.0
         profile_vector[column] = float(rating)
@@ -158,6 +160,9 @@ def evaluate_customer(args):
         "precision_denominator": len(baseline_top),
         "target_predictions": baseline_predictions,
         "target_truth": target_values,
+        "top_movies": baseline_top,
+        "hidden_target_count": len(target_values),
+        "eligible_neighbor_count": int(np.isfinite(pearson).sum()),
     })
 
     for minimum_overlap in minimum_overlaps:
@@ -213,6 +218,9 @@ def evaluate_customer(args):
                     "precision_denominator": len(top_movies),
                     "target_predictions": predictions,
                     "target_truth": target_values,
+                    "top_movies": top_movies,
+                    "hidden_target_count": len(target_values),
+                    "eligible_neighbor_count": int(len(neighbor_indices)),
                 })
     return customer_output
 
@@ -234,12 +242,24 @@ def aggregate(customer_results, candidate_count, candidate_rated_count):
                 "rating_errors": [],
                 "customer_coverage": 0,
                 "recommendation_coverage": 0,
+                "hidden_target_counts": [],
+                "eligible_neighbor_counts": [],
+                "top_movie_sets": set(),
             })
             metrics["precision_hits"] += configuration["precision_hits"]
             metrics["precision_denominator"] += configuration["precision_denominator"]
 
             truth = configuration["target_truth"]
             predictions = configuration["target_predictions"]
+            metrics["hidden_target_counts"].append(
+                configuration["hidden_target_count"]
+            )
+            metrics["eligible_neighbor_counts"].append(
+                configuration["eligible_neighbor_count"]
+            )
+            metrics["top_movie_sets"].add(
+                tuple(sorted(configuration["top_movies"]))
+            )
             if truth:
                 metrics["customer_coverage"] += 1
             if predictions:
@@ -270,6 +290,16 @@ def aggregate(customer_results, candidate_count, candidate_rated_count):
             "recommendation_coverage": metrics["recommendation_coverage"] / customer_count,
             "recommendation_candidate_coverage": (
                 candidate_rated_count / candidate_count if candidate_count else 0.0
+            ),
+            "distinct_top_5_sets": len(metrics["top_movie_sets"]),
+            "median_hidden_targets_per_customer": float(
+                np.median(metrics["hidden_target_counts"])
+            ),
+            "pct_customers_with_hidden_target": float(
+                np.mean(np.asarray(metrics["hidden_target_counts"]) > 0)
+            ),
+            "median_eligible_neighbors": float(
+                np.median(metrics["eligible_neighbor_counts"])
             ),
         })
     return pd.DataFrame(rows).sort_values(
