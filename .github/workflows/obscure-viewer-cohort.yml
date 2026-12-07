@@ -1,0 +1,30 @@
+name: Obscure viewer cohort diagnostic
+on:
+  push:
+    branches: [experiment/obscure-viewer-cohort]
+    paths:
+      - scripts/diagnose_obscure_viewer_cohort.py
+      - .github/workflows/obscure-viewer-cohort.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'pandas>=2.2,<3' 'numpy>=1.26,<3'
+      - name: Fetch official MovieLens ratings
+        run: |
+          mkdir -p data
+          curl --fail --location --retry 2 https://files.grouplens.org/datasets/movielens/ml-32m.zip -o /tmp/ml-32m.zip
+          unzip -q /tmp/ml-32m.zip ml-32m/ratings.csv -d data
+      - name: Cohort feasibility
+        run: |
+          set -o pipefail
+          python scripts/diagnose_obscure_viewer_cohort.py | tee cohort-report.json
+          cat cohort-report.json >> "$GITHUB_STEP_SUMMARY"
